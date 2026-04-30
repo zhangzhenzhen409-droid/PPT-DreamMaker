@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PPT DreamMaker</title>
+    <style>
+        :root {
+            --bg: #faf8f5;
+            --bg-card: #ffffff;
+            --bg-card-hover: #fdf9f4;
+            --text: #3d3a36;
+            --text-secondary: #8a8580;
+            --text-muted: #b5b0ab;
+            --border: #e8e4df;
+            --border-focus: #c9a87c;
+            --accent: #c9a87c;
+            --accent-light: #f5ede4;
+            --accent-dark: #a68b6b;
+            --success: #7db88a;
+            --error: #d4836a;
+            --shadow: 0 1px 3px rgba(61, 58, 54, 0.06), 0 1px 2px rgba(61, 58, 54, 0.04);
+            --shadow-hover: 0 4px 12px rgba(61, 58, 54, 0.08), 0 2px 4px rgba(61, 58, 54, 0.04);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Helvetica Neue", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.5;
+        }
+
+        .header {
+            max-width: 820px;
+            margin: 0 auto;
+            padding: 48px 24px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+        .header-left h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: -0.02em;
+        }
+        .header-left .subtitle {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .lang-switch {
+            display: flex;
+            gap: 0;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        .lang-btn {
+            padding: 6px 14px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            border: none;
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .lang-btn:first-child { border-right: 1px solid var(--border); }
+        .lang-btn.active {
+            background: var(--accent);
+            color: #fff;
+        }
+        .lang-btn:hover:not(.active) { background: var(--accent-light); }
+
+        .container {
+            max-width: 820px;
+            margin: 0 auto;
+            padding: 32px 24px 64px;
+        }
+
+        .section { margin-bottom: 28px; }
+        .label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--text-secondary);
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+        }
+
+        /* Showcase */
+        .showcase {
+            margin: 36px auto;
+            max-width: 820px;
+            padding: 0 24px;
+        }
+        .showcase h2 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--text);
+        }
+        .showcase-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+        .showcase-card {
+            border: 1.5px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+            background: var(--bg-card);
+            box-shadow: var(--shadow);
+            transition: all 0.25s ease;
+        }
+        .showcase-card:hover {
+            border-color: var(--border-focus);
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-2px);
+        }
+        .showcase-preview {
+            height: 160px;
+            position: relative;
+            overflow: hidden;
+        }
+        .showcase-info {
+            padding: 14px 16px 16px;
+        }
+        .showcase-info h3 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .showcase-info p {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+        .showcase-actions {
+            display: flex;
+            gap: 8px;
+        }
+        .btn-sm {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 5px 12px;
+            font-size: 0.72rem;
+            font-weight: 500;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.15s;
+            text-decoration: none;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text-secondary);
+        }
+        .btn-sm:hover {
+            border-color: var(--accent);
+            color: var(--accent-dark);
+            background: var(--accent-light);
+        }
+        .btn-sm.primary {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+        .btn-sm.primary:hover {
+            background: var(--accent-dark);
+        }
+
+        /* Memphis preview mock */
+        .memphis-mock {
+            background: #f2c4d0;
+        }
+        .memphis-mock .deco-circle {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.7;
+        }
+        .memphis-mock .deco-tri {
+            position: absolute;
+            width: 0; height: 0;
+            border-left: 12px solid transparent;
+            border-right: 12px solid transparent;
+        }
+        .memphis-mock .mock-title {
+            position: absolute;
+            font-size: 7px;
+            font-weight: 700;
+            color: #3d2c2e;
+            letter-spacing: 0.5px;
+        }
+        .memphis-mock .mock-sub {
+            position: absolute;
+            font-size: 4px;
+            color: #6b5a5c;
+        }
+        .memphis-mock .mock-tag {
+            position: absolute;
+            font-size: 3.5px;
+            background: #f5d8b0;
+            padding: 1px 5px;
+            border-radius: 2px;
+            color: #5a4a3c;
+            font-weight: 600;
+        }
+
+        /* Handdrawn preview mock */
+        .handdrawn-mock {
+            background: #faf6f0;
+        }
+        .handdrawn-mock::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: repeating-linear-gradient(
+                transparent, transparent 11px, #e8e2d8 11px, #e8e2d8 12px
+            );
+            opacity: 0.5;
+        }
+        .handdrawn-mock .tape {
+            position: absolute;
+            height: 10px;
+            background: rgba(255, 200, 150, 0.5);
+            transform: rotate(-2deg);
+            z-index: 2;
+        }
+        .handdrawn-mock .tape:nth-child(2) {
+            transform: rotate(1.5deg);
+            background: rgba(180, 220, 255, 0.5);
+        }
+        .handdrawn-mock .note-card {
+            position: absolute;
+            background: #fff9f0;
+            border: 1px solid #e0d8cc;
+            padding: 4px 6px;
+            font-size: 4px;
+            color: #6b5a4c;
+            border-radius: 1px;
+            box-shadow: 1px 1px 2px rgba(0,0,0,0.05);
+            z-index: 1;
+        }
+        .handdrawn-mock .mock-title {
+            position: absolute;
+            font-size: 7px;
+            font-weight: 700;
+            color: #4a3c2e;
+            z-index: 1;
+        }
+        .handdrawn-mock .quote-line {
+            position: absolute;
+            font-size: 3.5px;
+            font-style: italic;
+            color: #8a7b6c;
+            z-index: 1;
+            text-align: center;
+        }
+
+        /* Apple preview mock */
+        .apple-mock {
+            background: #1d1d1f;
+        }
+        .apple-mock .mock-title {
+            position: absolute;
+            font-size: 8px;
+            font-weight: 700;
+            color: #f5f5f7;
+            letter-spacing: 0.3px;
+        }
+        .apple-mock .mock-sub {
+            position: absolute;
+            font-size: 4.5px;
+            color: #a1a1a6;
+        }
+        .apple-mock .glow-circle {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(10, 132, 255, 0.3) 0%, transparent 70%);
+        }
+        .apple-mock .bar-line {
+            position: absolute;
+            height: 2px;
+            background: linear-gradient(90deg, #0a84ff, #5e5ce6);
+            border-radius: 1px;
+        }
+        .apple-mock .accent-dot {
+            position: absolute;
+            width: 4px; height: 4px;
+            border-radius: 50%;
+        }
+
+        /* Theme Cards */
+        .theme-cards { display: flex; gap: 12px; }
+        .theme-card {
+            flex: 1;
+            padding: 20px 16px 16px;
+            border: 1.5px solid var(--border);
+            border-radius: 14px;
+            background: var(--bg-card);
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s ease;
+            box-shadow: var(--shadow);
+        }
+        .theme-card:hover {
+            border-color: var(--border-focus);
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-1px);
+        }
+        .theme-card.active {
+            border-color: var(--accent);
+            background: var(--accent-light);
+            box-shadow: 0 0 0 3px rgba(201, 168, 124, 0.15);
+        }
+        .theme-card .name {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--text);
+        }
+        .theme-card .desc {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 3px;
+        }
+        .theme-card .preview {
+            height: 5px;
+            border-radius: 3px;
+            margin-top: 14px;
+            opacity: 0.8;
+        }
+        .memphis-preview { background: linear-gradient(90deg, #f2c4d0, #b8d4f0, #f5d8b0, #d4bfe8); }
+        .handdrawn-preview { background: linear-gradient(90deg, #f0c4b8, #b8d8e8, #c5deb8, #f0dbb5); }
+        .apple-preview { background: linear-gradient(90deg, #2d2d2d, #4a4a4a, #383838); }
+
+        .textarea-wrap {
+            position: relative;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            background: var(--bg-card);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: border-color 0.2s;
+        }
+        .textarea-wrap:focus-within { border-color: var(--border-focus); }
+        textarea {
+            width: 100%;
+            height: 340px;
+            padding: 16px;
+            border: none;
+            background: transparent;
+            color: var(--text);
+            font-size: 0.82rem;
+            font-family: "SF Mono", "Fira Code", "PingFang SC", monospace;
+            line-height: 1.65;
+            resize: vertical;
+            outline: none;
+        }
+        textarea::placeholder { color: var(--text-muted); }
+        .textarea-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            border-top: 1px solid var(--border);
+            background: var(--bg);
+        }
+
+        .row { display: flex; gap: 12px; }
+        .row > * { flex: 1; }
+        input[type="text"] {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            background: var(--bg-card);
+            color: var(--text);
+            font-size: 0.85rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        input[type="text"]:focus { border-color: var(--border-focus); }
+        input[type="text"]::placeholder { color: var(--text-muted); }
+
+        .actions { display: flex; gap: 14px; align-items: center; margin-top: 28px; }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 11px 28px;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 1px 2px rgba(201, 168, 124, 0.2);
+        }
+        .btn:hover { background: var(--accent-dark); transform: translateY(-1px); }
+        .btn:active { transform: translateY(0); }
+        .btn:disabled { background: var(--border); color: var(--text-muted); cursor: not-allowed; transform: none; box-shadow: none; }
+        .btn svg { width: 16px; height: 16px; }
+
+        .status { font-size: 0.82rem; color: var(--text-secondary); }
+        .status.success { color: var(--success); }
+        .status.error { color: var(--error); }
+
+        .templates a {
+            color: var(--accent-dark);
+            text-decoration: none;
+            font-size: 0.78rem;
+            margin-right: 14px;
+            transition: color 0.15s;
+        }
+        .templates a:hover { color: var(--accent); text-decoration: underline; }
+
+        .footer {
+            max-width: 820px;
+            margin: 0 auto;
+            padding: 0 24px 32px;
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        @media (max-width: 640px) {
+            .header { flex-direction: column; gap: 16px; }
+            .theme-cards { flex-direction: column; }
+            .row { flex-direction: column; }
+            .showcase-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-left">
+            <h1>PPT DreamMaker</h1>
+            <p class="subtitle" data-i18n="subtitle">用 Markdown 大纲，一键生成精美 PPT</p>
+        </div>
+        <div class="lang-switch">
+            <button class="lang-btn active" onclick="setLang('zh')">中文</button>
+            <button class="lang-btn" onclick="setLang('en')">EN</button>
+        </div>
+    </div>
+
+    <!-- Showcase Section -->
+    <div class="showcase">
+        <h2 data-i18n="showcase_title">风格案例展示</h2>
+        <div class="showcase-grid">
+            <!-- Memphis -->
+            <div class="showcase-card">
+                <div class="showcase-preview memphis-mock">
+                    <div class="deco-circle" style="width:28px;height:28px;background:#f5d8b0;top:12px;right:18px;"></div>
+                    <div class="deco-circle" style="width:16px;height:16px;background:#b8d4f0;top:50px;right:8px;"></div>
+                    <div class="deco-circle" style="width:20px;height:20px;background:#d4bfe8;bottom:20px;left:10px;"></div>
+                    <div class="deco-tri" style="border-bottom: 16px solid #e8a0b4;top:15px;left:14px;"></div>
+                    <div class="deco-tri" style="border-bottom: 12px solid #a8d8a8;bottom:15px;right:30px;border-left:8px solid transparent;border-right:8px solid transparent;"></div>
+                    <div class="mock-tag" style="top:20px;left:50%;transform:translateX(-50%);">案例一</div>
+                    <div class="mock-title" style="top:42px;left:50%;transform:translateX(-50%);">智能文档处理</div>
+                    <div class="mock-sub" style="top:56px;left:50%;transform:translateX(-50%);text-align:center;width:80%;">企业内部文档管理系统升级项目</div>
+                </div>
+                <div class="showcase-info">
+                    <h3>Memphis</h3>
+                    <p data-i18n="showcase_memphis_desc">高饱和撞色 · 几何装饰 · 活力青春</p>
+                    <div class="showcase-actions">
+                        <a href="/api/samples/memphis_sample.pptx" class="btn-sm primary" data-i18n="btn_download">下载示例</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Handdrawn -->
+            <div class="showcase-card">
+                <div class="showcase-preview handdrawn-mock">
+                    <div class="tape" style="width:50px;top:0;left:20%;"></div>
+                    <div class="tape" style="width:40px;top:0;right:15%;"></div>
+                    <div class="mock-title" style="top:22px;left:50%;transform:translateX(-50%);">数据分析自动化</div>
+                    <div class="note-card" style="top:42px;left:12px;width:40%;">
+                        &#x2022; 报表生成: 1天 &rarr; 2小时<br>
+                        &#x2022; 数据延迟: 2天 &rarr; 实时
+                    </div>
+                    <div class="note-card" style="top:42px;right:12px;width:40%;">
+                        &#x2022; 决策效率: 提升 3 倍<br>
+                        &#x2022; 新人上手: 3周 &rarr; 1周
+                    </div>
+                    <div class="quote-line" style="bottom:14px;left:50%;transform:translateX(-50%);width:80%;">"工具应该让你变得更聪明，而不是更忙。"</div>
+                </div>
+                <div class="showcase-info">
+                    <h3>Hand-drawn</h3>
+                    <p data-i18n="showcase_handdrawn_desc">笔记本质感 · 胶带贴纸 · 马克笔涂鸦</p>
+                    <div class="showcase-actions">
+                        <a href="/api/samples/handdrawn_sample.pptx" class="btn-sm primary" data-i18n="btn_download">下载示例</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Apple Keynote -->
+            <div class="showcase-card">
+                <div class="showcase-preview apple-mock">
+                    <div class="glow-circle" style="width:80px;height:80px;top:30px;right:20px;"></div>
+                    <div class="glow-circle" style="width:50px;height:50px;bottom:15px;left:30px;"></div>
+                    <div class="mock-title" style="top:25px;left:24px;">核心思考</div>
+                    <div class="mock-sub" style="top:40px;left:24px;">当工具越来越强，人的价值在哪里？</div>
+                    <div class="bar-line" style="top:60px;left:24px;width:60px;"></div>
+                    <div class="bar-line" style="top:66px;left:24px;width:45px;opacity:0.6;"></div>
+                    <div class="bar-line" style="top:72px;left:24px;width:55px;opacity:0.4;"></div>
+                    <div class="accent-dot" style="bottom:16px;right:20px;background:#0a84ff;"></div>
+                    <div class="accent-dot" style="bottom:16px;right:28px;background:#5e5ce6;"></div>
+                    <div class="accent-dot" style="bottom:16px;right:36px;background:#30d158;"></div>
+                </div>
+                <div class="showcase-info">
+                    <h3>Apple Keynote</h3>
+                    <p data-i18n="showcase_apple_desc">深色主题 · 简洁排版 · Apple 设计语言</p>
+                    <div class="showcase-actions">
+                        <a href="/api/samples/apple_keynote_sample.pptx" class="btn-sm primary" data-i18n="btn_download">下载示例</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Theme -->
+        <div class="section">
+            <span class="label" data-i18n="label_theme">选择风格</span>
+            <div class="theme-cards">
+                <div class="theme-card active" data-theme="memphis" onclick="selectTheme(this)">
+                    <div class="name">Memphis</div>
+                    <div class="desc" data-i18n="desc_memphis">高饱和撞色 · 几何装饰 · 活力青春</div>
+                    <div class="preview memphis-preview"></div>
+                </div>
+                <div class="theme-card" data-theme="handdrawn" onclick="selectTheme(this)">
+                    <div class="name">Hand-drawn</div>
+                    <div class="desc" data-i18n="desc_handdrawn">笔记本质感 · 胶带贴纸 · 马克笔涂鸦</div>
+                    <div class="preview handdrawn-preview"></div>
+                </div>
+                <div class="theme-card" data-theme="apple_keynote" onclick="selectTheme(this)">
+                    <div class="name">Apple Keynote</div>
+                    <div class="desc" data-i18n="desc_apple">深色主题 · 简洁排版 · Apple 设计语言</div>
+                    <div class="preview apple-preview"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Outline -->
+        <div class="section">
+            <span class="label" data-i18n="label_outline">PPT 大纲 (Markdown)</span>
+            <div class="textarea-wrap">
+                <textarea id="outline" data-i18n-placeholder="placeholder_outline" placeholder="在此粘贴你的 Markdown 大纲，或使用下方模板..."></textarea>
+                <div class="textarea-bar">
+                    <div class="templates">
+                        <span data-i18n="label_template">加载模板：</span>
+                        <a href="#" onclick="loadTemplate('generic'); return false;" data-i18n="tpl_generic">通用演示</a>
+                        <a href="#" onclick="loadTemplate('tech_sharing'); return false;" data-i18n="tpl_tech">技术分享</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Meta -->
+        <div class="section">
+            <div class="row">
+                <div>
+                    <span class="label" data-i18n="label_title">标题（可选）</span>
+                    <input type="text" id="title" data-i18n-placeholder="ph_title" placeholder="覆盖默认标题">
+                </div>
+                <div>
+                    <span class="label" data-i18n="label_author">作者（可选）</span>
+                    <input type="text" id="author" data-i18n-placeholder="ph_author" placeholder="你的名字">
+                </div>
+            </div>
+        </div>
+
+        <!-- Generate -->
+        <div class="actions">
+            <button class="btn" id="generateBtn" onclick="generatePPT()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <span data-i18n="btn_generate">生成 PPT</span>
+            </button>
+            <span class="status" id="status"></span>
+        </div>
+    </div>
+
+    <div class="footer">
+        <span data-i18n="footer">PPT DreamMaker &mdash; 用 Markdown 创造美丽幻灯片</span>
+    </div>
+
+    <script>
+    let selectedTheme = 'memphis';
+    let currentLang = 'zh';
+
+    const i18n = {
+        zh: {
+            subtitle: '用 Markdown 大纲，一键生成精美 PPT',
+            showcase_title: '风格案例展示',
+            showcase_memphis_desc: '高饱和撞色 · 几何装饰 · 活力青春',
+            showcase_handdrawn_desc: '笔记本质感 · 胶带贴纸 · 马克笔涂鸦',
+            showcase_apple_desc: '深色主题 · 简洁排版 · Apple 设计语言',
+            btn_download: '下载示例',
+            label_theme: '选择风格',
+            desc_memphis: '高饱和撞色 · 几何装饰 · 活力青春',
+            desc_handdrawn: '笔记本质感 · 胶带贴纸 · 马克笔涂鸦',
+            desc_apple: '深色主题 · 简洁排版 · Apple 设计语言',
+            label_outline: 'PPT 大纲 (Markdown)',
+            placeholder_outline: '在此粘贴你的 Markdown 大纲，或使用下方模板...',
+            label_template: '加载模板：',
+            tpl_generic: '通用演示',
+            tpl_tech: '技术分享',
+            label_title: '标题（可选）',
+            label_author: '作者（可选）',
+            ph_title: '覆盖默认标题',
+            ph_author: '你的名字',
+            btn_generate: '生成 PPT',
+            btn_generating: '生成中...',
+            err_empty: '请输入大纲内容',
+            err_fail: '生成失败',
+            status_done: '完成！文件已下载。',
+            footer: 'PPT DreamMaker — 用 Markdown 创造美丽幻灯片',
+        },
+        en: {
+            subtitle: 'Generate beautiful PPTs from Markdown outlines',
+            showcase_title: 'Theme Showcase',
+            showcase_memphis_desc: 'Vivid colors &middot; Geometric &middot; Playful',
+            showcase_handdrawn_desc: 'Notebook texture &middot; Tape &middot; Marker pen',
+            showcase_apple_desc: 'Dark theme &middot; Clean type &middot; Apple-inspired',
+            btn_download: 'Download',
+            label_theme: 'Choose Theme',
+            desc_memphis: 'Vivid colors &middot; Geometric &middot; Playful',
+            desc_handdrawn: 'Notebook texture &middot; Tape &middot; Marker pen',
+            desc_apple: 'Dark theme &middot; Clean type &middot; Apple-inspired',
+            label_outline: 'PPT Outline (Markdown)',
+            placeholder_outline: 'Paste your markdown outline here, or load a template below...',
+            label_template: 'Templates: ',
+            tpl_generic: 'Generic',
+            tpl_tech: 'Tech Sharing',
+            label_title: 'Title (optional)',
+            label_author: 'Author (optional)',
+            ph_title: 'Override title',
+            ph_author: 'Your name',
+            btn_generate: 'Generate PPT',
+            btn_generating: 'Generating...',
+            err_empty: 'Please enter an outline.',
+            err_fail: 'Generation failed',
+            status_done: 'Done! File downloaded.',
+            footer: 'PPT DreamMaker &mdash; Beautiful slides from Markdown',
+        },
+    };
+
+    function t(key) {
+        return (i18n[currentLang] && i18n[currentLang][key]) || i18n.zh[key] || key;
+    }
+
+    function setLang(lang) {
+        currentLang = lang;
+        document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+        event.target.classList.add('active');
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.getAttribute('data-i18n');
+            if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') return;
+            el.textContent = t(key);
+        });
+        document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+            el.placeholder = t(el.getAttribute('data-i18n-placeholder'));
+        });
+    }
+
+    function selectTheme(el) {
+        document.querySelectorAll('.theme-card').forEach(c => c.classList.remove('active'));
+        el.classList.add('active');
+        selectedTheme = el.dataset.theme;
+    }
+
+    async function loadTemplate(name) {
+        try {
+            const resp = await fetch(`/api/templates/${name}`);
+            const data = await resp.json();
+            if (data.content) {
+                document.getElementById('outline').value = data.content;
+            }
+        } catch (e) {
+            document.getElementById('status').textContent = t('err_fail');
+            document.getElementById('status').className = 'status error';
+        }
+    }
+
+    async function generatePPT() {
+        const btn = document.getElementById('generateBtn');
+        const status = document.getElementById('status');
+        const outline = document.getElementById('outline').value;
+
+        if (!outline.trim()) {
+            status.textContent = t('err_empty');
+            status.className = 'status error';
+            return;
+        }
+
+        btn.disabled = true;
+        btn.querySelector('span').textContent = t('btn_generating');
+        status.textContent = '';
+        status.className = 'status';
+
+        try {
+            const resp = await fetch('/api/generate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    outline,
+                    theme: selectedTheme,
+                    title: document.getElementById('title').value,
+                    author: document.getElementById('author').value,
+                }),
+            });
+
+            if (!resp.ok) {
+                const err = await resp.json();
+                throw new Error(err.error || t('err_fail'));
+            }
+
+            const blob = await resp.blob();
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'presentation.pptx';
+            a.click();
+            URL.revokeObjectURL(url);
+
+            status.textContent = t('status_done');
+            status.className = 'status success';
+        } catch (e) {
+            status.textContent = t('err_fail') + ': ' + e.message;
+            status.className = 'status error';
+        } finally {
+            btn.disabled = false;
+            btn.querySelector('span').textContent = t('btn_generate');
+        }
+    }
+    </script>
+</body>
+</html>
